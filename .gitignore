@@ -1,0 +1,8 @@
+target/
+bin/
+*.class
+*.log
+hs_err_pid*.log
+.settings/
+.classpath
+.project
