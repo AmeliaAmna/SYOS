@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SYOS — Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --navy: #1a252c; --accent: #2980b9; --light: #f0f4f8; --border: #d9e2ec; --text: #2d3748; --muted: #718096; --success: #27ae60; --danger: #e53e3e; }
+        body { font-family: 'Inter', sans-serif; background: var(--light); display: flex; height: 100vh; overflow: hidden; }
+
+        .left-panel { width: 420px; background: var(--navy); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px; color: white; height: 100%; }
+        .left-panel h1 { font-size: 36px; font-weight: 700; letter-spacing: 3px; margin-bottom: 12px; }
+        .left-panel p { font-size: 14px; color: #94a3b8; text-align: center; line-height: 1.6; }
+        .left-panel .line { width: 50px; height: 3px; background: var(--accent); border-radius: 2px; margin: 20px 0; }
+
+        .right-panel { flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px; height: 100%; }
+
+        .form-card { width: 100%; max-width: 380px; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        .form-card h2 { font-size: 24px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+        .form-card .sub { font-size: 14px; color: var(--muted); margin-bottom: 30px; }
+
+        .field { margin-bottom: 20px; }
+        .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .field input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text); background: #f8fafc; outline: none; transition: 0.2s; }
+        .field input:focus { border-color: var(--accent); background: white; box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.1); }
+
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-green { background: var(--success); color: white; }
+
+        .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+        .toggle { text-align: center; font-size: 13px; color: var(--muted); }
+        .toggle a { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: none; }
+        .toggle a:hover { text-decoration: underline; }
+
+        #feedback { text-align: center; margin-top: 16px; font-size: 13px; min-height: 18px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="left-panel">
+    <h1>SYOS.</h1>
+    <div class="line"></div>
+    <p>Synex Outlet Store<br>Point of Sale & Online System</p>
+</div>
+
+<div class="right-panel">
+    <div class="form-card">
+        <h2 id="form-title">Welcome back</h2>
+        <p class="sub" id="form-subtitle">Sign in to access your dashboard</p>
+
+        <div class="field">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter your username">
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter your password">
+        </div>
+
+        <button class="btn btn-primary" id="submit-btn" onclick="attemptLogin()">Sign In</button>
+
+        <div id="feedback"></div>
+
+        <div class="divider"></div>
+
+        <div class="toggle" id="toggle-area">
+            New customer? <a onclick="toggleRegister()">Create an account</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isRegisterMode = false;
+
+    function toggleRegister() {
+        isRegisterMode = !isRegisterMode;
+        document.getElementById("feedback").innerText = "";
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+
+        if (isRegisterMode) {
+            document.getElementById("form-title").innerText = "Create Account";
+            document.getElementById("form-subtitle").innerText = "Register as a new customer";
+            document.getElementById("submit-btn").innerText = "Create Account";
+            document.getElementById("submit-btn").className = "btn btn-green";
+            document.getElementById("submit-btn").setAttribute("onclick", "attemptRegister()");
+            document.getElementById("toggle-area").innerHTML = 'Already have an account? <a onclick="toggleRegister()">Sign in</a>';
+        } else {
+            document.getElementById("form-title").innerText = "Welcome back";
+            document.getElementById("form-subtitle").innerText = "Sign in to access your dashboard";
+            document.getElementById("submit-btn").innerText = "Sign In";
+            document.getElementById("submit-btn").className = "btn btn-primary";
+            document.getElementById("submit-btn").setAttribute("onclick", "attemptLogin()");
+            document.getElementById("toggle-area").innerHTML = 'New customer? <a onclick="toggleRegister()">Create an account</a>';
+        }
+    }
+
+    function attemptLogin() {
+        const user = document.getElementById("username").value;
+        const pass = document.getElementById("password").value;
+        const fb = document.getElementById("feedback");
+        if (!user || !pass) { fb.style.color = "var(--danger)"; fb.innerText = "Please enter both fields."; return; }
+        fb.style.color = "var(--muted)"; fb.innerText = "Authenticating...";
+
+        fetch(`/login?user=${user}&pass=${pass}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === "success") {
+                    sessionStorage.setItem("user", user);
+                    fb.style.color = "var(--success)"; fb.innerText = "Access granted.";
+                    setTimeout(() => window.location.href = data.redirectUrl, 400);
+                } else { fb.style.color = "var(--danger)"; fb.innerText = "Invalid credentials."; }
+            })
+            .catch(() => { fb.style.color = "var(--danger)"; fb.innerText = "Server is offline."; });
+    }
+
+    function attemptRegister() {
+        const user = document.getElementById("username").value;
+        const pass = document.getElementById("password").value;
+        const fb = document.getElementById("feedback");
+        if (!user || !pass) { fb.style.color = "var(--danger)"; fb.innerText = "Please fill all fields."; return; }
+        if (pass.length < 4) { fb.style.color = "var(--danger)"; fb.innerText = "Password must be 4+ characters."; return; }
+        fb.style.color = "var(--muted)"; fb.innerText = "Creating account...";
+
+        fetch(`/register?user=${user}&pass=${pass}`, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === "success") {
+                    fb.style.color = "var(--success)"; fb.innerText = "Account created! You can now sign in.";
+                    setTimeout(() => toggleRegister(), 1500);
+                } else { fb.style.color = "var(--danger)"; fb.innerText = data.message || "Registration failed."; }
+            })
+            .catch(() => { fb.style.color = "var(--danger)"; fb.innerText = "Server is offline."; });
+    }
+</script>
+
+</body>
+</html>
